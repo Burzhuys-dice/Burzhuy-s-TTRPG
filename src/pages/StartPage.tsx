@@ -1,21 +1,16 @@
 import React from 'react';
 import { ArrowRight, BookOpen, Check } from 'lucide-react';
 import { SYSTEMS_REGISTRY } from '../config/sections';
-import howToPlayData from '../data/howToPlay.json';
 import homeData from '../data/home.json';
 import { NavigateFn, SiteSection } from '../types/site';
 import { resolveMediaUrl } from '../utils/paths';
-import { SectionRenderer } from '../components/SectionRenderer';
+import { GeneralTtrpgGuide } from '../components/GeneralTtrpgGuide';
 
 interface StartPageProps {
   onNavigate: NavigateFn;
 }
 
 const homeSections = homeData as SiteSection[];
-const howToPlaySections = howToPlayData as SiteSection[];
-
-// Sections S1..S6 contain general TTRPG rules (before AoS-specific rules in S7..S13)
-const generalNriSections = howToPlaySections.slice(1, 7);
 
 export const StartPage: React.FC<StartPageProps> = ({ onNavigate }) => {
   const welcomeSection = homeSections[1];
@@ -54,28 +49,48 @@ export const StartPage: React.FC<StartPageProps> = ({ onNavigate }) => {
           <div className="mt-8 flex flex-wrap gap-3">
             <button
               type="button"
-              onClick={() => scrollTo('systems-directory')}
-              className="inline-flex items-center gap-2 rounded-lg bg-amber-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-amber-600 transition-colors cursor-pointer"
-            >
-              <span>Обрати систему</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
               onClick={() => scrollTo('general-nri-rules')}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-medium text-stone-100 hover:bg-white/15 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-lg bg-amber-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-amber-600 transition-colors cursor-pointer"
             >
               <BookOpen className="h-4 w-4" />
               <span>Загальні правила НРІ</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollTo('systems-directory')}
+              className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-medium text-stone-100 hover:bg-white/15 transition-colors cursor-pointer"
+            >
+              <span>Обрати систему</span>
+              <ArrowRight className="h-4 w-4" />
             </button>
           </div>
         </div>
       </section>
 
+      {/* General TTRPG Rules */}
+      <section
+        id="general-nri-rules"
+        className="mx-auto max-w-5xl px-5 pt-12 sm:px-8 sm:pt-16 scroll-mt-24"
+      >
+        <div className="mb-10 border-b border-stone-200 pb-4">
+          <p className="text-xs font-semibold uppercase tracking-widest text-amber-800">
+            Базові основи
+          </p>
+          <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-stone-900">
+            Загальні правила для гри в НРІ
+          </h2>
+          <p className="mt-1.5 text-sm text-stone-600">
+            Якщо ви вперше знайомитеся з настільними рольовими іграми — почніть з цього розділу.
+          </p>
+        </div>
+
+        <GeneralTtrpgGuide />
+      </section>
+
       {/* Extensible Systems Directory */}
       <section
         id="systems-directory"
-        className="mx-auto max-w-5xl px-5 pt-12 sm:px-8 sm:pt-16 scroll-mt-24"
+        className="mx-auto max-w-5xl px-5 pt-14 sm:px-8 sm:pt-20 scroll-mt-24"
       >
         <div className="mb-8 border-b border-stone-200 pb-4">
           <p className="text-xs font-semibold uppercase tracking-widest text-amber-800">
@@ -89,17 +104,20 @@ export const StartPage: React.FC<StartPageProps> = ({ onNavigate }) => {
           </p>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-2">
           {SYSTEMS_REGISTRY.map((sys) => {
             const isCrimson = sys.theme === 'crimson';
             const isMorkBorg = sys.theme === 'morkborg';
-            const isDarkCard = isCrimson || isMorkBorg;
+            const isVtm = sys.theme === 'vtm';
+            const isDarkCard = isCrimson || isMorkBorg || isVtm;
             return (
               <article
                 key={sys.id}
                 className={`group flex flex-col justify-between overflow-hidden rounded-2xl border transition-all ${
                   isMorkBorg
                     ? 'border-[#fee715]/30 bg-[#0b0b0b] text-stone-100 hover:border-[#fee715]'
+                    : isVtm
+                    ? 'border-red-900/40 bg-[#0d0a0f] text-stone-100 hover:border-red-500/60'
                     : isCrimson
                     ? 'border-stone-800 bg-stone-900 text-stone-100 hover:border-red-500/40'
                     : 'border-stone-200 bg-white text-stone-900 hover:border-amber-800/40 shadow-xs'
@@ -129,12 +147,20 @@ export const StartPage: React.FC<StartPageProps> = ({ onNavigate }) => {
                       </div>
                     </div>
                   ) : (
-                    <div className="relative flex h-44 w-full flex-col justify-end overflow-hidden border-b border-stone-800 bg-gradient-to-br from-stone-950 via-stone-900 to-red-950/40 p-5">
+                    <div
+                      className={`relative flex h-44 w-full flex-col justify-end overflow-hidden border-b p-5 ${
+                        isVtm
+                          ? 'border-red-950/60 bg-gradient-to-br from-[#0b090c] via-[#1a0d13] to-red-950/50'
+                          : 'border-stone-800 bg-gradient-to-br from-stone-950 via-stone-900 to-red-950/40'
+                      }`}
+                    >
                       <svg
                         aria-hidden="true"
                         viewBox="0 0 600 120"
                         preserveAspectRatio="none"
-                        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 w-full opacity-25 text-stone-950"
+                        className={`pointer-events-none absolute inset-x-0 bottom-0 h-24 w-full ${
+                          isVtm ? 'opacity-30 text-red-950' : 'opacity-25 text-stone-950'
+                        }`}
                       >
                         <path
                           fill="currentColor"
@@ -173,7 +199,7 @@ export const StartPage: React.FC<StartPageProps> = ({ onNavigate }) => {
                             className={`mt-0.5 h-4 w-4 shrink-0 ${
                               isMorkBorg
                                 ? 'text-[#fee715]'
-                                : isCrimson
+                                : isCrimson || isVtm
                                 ? 'text-red-400'
                                 : 'text-amber-800'
                             }`}
@@ -192,7 +218,7 @@ export const StartPage: React.FC<StartPageProps> = ({ onNavigate }) => {
                     className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition-colors cursor-pointer ${
                       isMorkBorg
                         ? 'bg-[#fee715] text-black hover:bg-[#ffe000]'
-                        : isCrimson
+                        : isCrimson || isVtm
                         ? 'bg-red-900 text-white hover:bg-red-800'
                         : 'bg-amber-900 text-[#FBF9F5] hover:bg-amber-800'
                     }`}
@@ -204,30 +230,6 @@ export const StartPage: React.FC<StartPageProps> = ({ onNavigate }) => {
               </article>
             );
           })}
-        </div>
-      </section>
-
-      {/* General TTRPG Rules */}
-      <section
-        id="general-nri-rules"
-        className="mx-auto max-w-5xl px-5 pt-14 sm:px-8 sm:pt-20 scroll-mt-24"
-      >
-        <div className="mb-10 border-b border-stone-200 pb-4">
-          <p className="text-xs font-semibold uppercase tracking-widest text-amber-800">
-            Базові основи
-          </p>
-          <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-stone-900">
-            Загальні правила для гри в НРІ
-          </h2>
-          <p className="mt-1.5 text-sm text-stone-600">
-            Якщо ви вперше знайомитеся з настільними рольовими іграми — почніть з цього розділу.
-          </p>
-        </div>
-
-        <div className="space-y-10">
-          {generalNriSections.map((sec) => (
-            <SectionRenderer key={sec.id} section={sec} onNavigate={onNavigate} />
-          ))}
         </div>
       </section>
     </div>

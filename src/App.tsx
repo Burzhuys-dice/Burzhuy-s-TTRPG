@@ -17,6 +17,7 @@ import { AosPage } from './pages/AosPage';
 import { BladesPage } from './pages/BladesPage';
 import { MorkBorgPage } from './pages/MorkBorgPage';
 import { StartPage } from './pages/StartPage';
+import { VtmPage } from './pages/VtmPage';
 import { getInitialParsedRoute } from './utils/paths';
 
 const SECTION_TITLES: Record<TopSectionId, string> = {
@@ -24,6 +25,7 @@ const SECTION_TITLES: Record<TopSectionId, string> = {
   aos: 'Age of Sigmar: Soulbound — Буржуйські Настілки',
   blades: 'Клинки в пітьмі — Буржуйські Настілки',
   morkborg: 'MÖRK BORG — Буржуйські Настілки',
+  vtm: 'Вампіри: Маскарад (VtM 5e) — Буржуйські Настілки',
 };
 
 export default function App() {
@@ -85,6 +87,7 @@ export default function App() {
         )}
         {parsedRoute.section === 'blades' && <BladesPage />}
         {parsedRoute.section === 'morkborg' && <MorkBorgPage />}
+        {parsedRoute.section === 'vtm' && <VtmPage />}
       </main>
 
       <Footer onNavigate={navigate} />

@@ -1,4 +1,22 @@
-import { ParsedRoute, resolveSectionRoute } from '../config/sections';
+import { buildHashUrl, ParsedRoute, resolveSectionRoute } from '../config/sections';
+
+export function getBasePath(): string {
+  const base = import.meta.env.BASE_URL || '/';
+  return base.endsWith('/') ? base : `${base}/`;
+}
+
+/**
+ * Builds a full internal hash href prefixed with Vite's BASE_URL
+ * (e.g. "/Burzhuy-s-TTRPG/#/aos" on GitHub Pages, or "/#/aos" at root).
+ */
+export function buildHashHref(route: string, anchorId?: string): string {
+  const base = getBasePath();
+  if (anchorId) {
+    return `${base}#${anchorId}`;
+  }
+  const resolved = resolveSectionRoute(route);
+  return `${base}${buildHashUrl(resolved.section, resolved.subtab)}`;
+}
 
 /**
  * Resolves a local media path (e.g. "/media/images/home_02.png")
@@ -14,12 +32,12 @@ export function resolveMediaUrl(path: string): string {
   ) {
     return path;
   }
-  const base = import.meta.env.BASE_URL || './';
+  const base = getBasePath();
   if (base !== '/' && base !== './' && path.startsWith(base)) {
     return path;
   }
   const cleanPath = path.startsWith('/') ? path.slice(1) : path;
-  return base.endsWith('/') ? `${base}${cleanPath}` : `${base}/${cleanPath}`;
+  return `${base}${cleanPath}`;
 }
 
 export function getInitialParsedRoute(): ParsedRoute {
@@ -29,7 +47,11 @@ export function getInitialParsedRoute(): ParsedRoute {
     const [routePart] = hash.split('?');
     return resolveSectionRoute(routePart);
   }
-  const pathname = window.location.pathname;
+  const base = getBasePath();
+  let pathname = window.location.pathname;
+  if (base !== '/' && pathname.startsWith(base)) {
+    pathname = pathname.slice(base.length - 1);
+  }
   if (pathname && pathname !== '/' && !pathname.endsWith('index.html')) {
     return resolveSectionRoute(pathname);
   }

@@ -1,8 +1,8 @@
 import morkBorgCoverImg from '../assets/images/mork_borg_hero_1797262463554.jpg';
 
-export type TopSectionId = 'start' | 'aos' | 'blades' | 'morkborg';
+export type TopSectionId = 'start' | 'aos' | 'blades' | 'morkborg' | 'vtm';
 
-export type AosSubtab = 'rules' | 'lore' | 'pregens' | 'talents';
+export type AosSubtab = 'rules' | 'cheatsheet' | 'lore' | 'pregens' | 'talents';
 
 export interface SystemSubtabConfig {
   id: string;
@@ -18,7 +18,7 @@ export interface SystemRegistryEntry {
   description: string;
   highlights: string[];
   coverImage: string | null;
-  theme: 'amber' | 'crimson' | 'morkborg';
+  theme: 'amber' | 'crimson' | 'morkborg' | 'vtm';
   subtabs?: SystemSubtabConfig[];
 }
 
@@ -43,8 +43,8 @@ export const SYSTEMS_REGISTRY: SystemRegistryEntry[] = [
     description:
       'Гра про Пов’язаних Душ — обраних героїв, покликаних богами боронити цивілізацію від сил Хаосу, Смерті та Руйнування.',
     highlights: [
-      'Базові та просунуті правила (пул кубиків d6)',
-      'Лор 8 Смертних Країв, богів та рас',
+      'Швидкий старт: формат DN X:Y та односторінкова шпаргалка сесії',
+      'Міні-довідник 8 Країв, богів та рас + повний лор',
       '31 преген персонажа із 8 фракцій',
       'Довідник на 93 таланти та 75 див',
     ],
@@ -52,6 +52,7 @@ export const SYSTEMS_REGISTRY: SystemRegistryEntry[] = [
     theme: 'amber',
     subtabs: [
       { id: 'rules', label: 'Правила системи' },
+      { id: 'cheatsheet', label: 'Шпаргалка сесії' },
       { id: 'lore', label: 'Лор світу' },
       { id: 'pregens', label: 'Прегени (31)' },
       { id: 'talents', label: 'Таланти та дива' },
@@ -91,6 +92,23 @@ export const SYSTEMS_REGISTRY: SystemRegistryEntry[] = [
     coverImage: morkBorgCoverImg,
     theme: 'morkborg',
   },
+  {
+    id: 'vtm',
+    route: '/vtm',
+    navLabel: 'Вампіри: Маскарад',
+    title: 'Вампіри: Маскарад (VtM 5e)',
+    tagline: 'Особистісний і політичний жах у Світі Пітьми',
+    description:
+      'Гра 5-ї редакції про безсмертних Кревних у сучасних мегаполісах: війна сект, Шість Традицій, Голод і щонічна боротьба зі Звіром.',
+    highlights: [
+      'Огляд Світу Пітьми, сект, Шести Традицій і 9 родоводів Кревних',
+      'Механіка «Системи Оповідача»: набори к10, Голод, Примуси та Резонанс',
+      'Інтерактивний симулятор кидків VtM 5e і звірок Збурення',
+      '10 Типів хижака, котерії та секція для майбутнього генератора персонажів',
+    ],
+    coverImage: null,
+    theme: 'vtm',
+  },
 ];
 
 export const TOP_NAV_SECTIONS: { id: TopSectionId; route: string; label: string }[] = [
@@ -104,6 +122,17 @@ export const TOP_NAV_SECTIONS: { id: TopSectionId; route: string; label: string 
 
 export function resolveSectionRoute(rawPath: string): ParsedRoute {
   const decoded = decodeURIComponent(rawPath || '').toLowerCase().replace(/^#/, '');
+
+  // Vampire: The Masquerade 5e
+  if (
+    decoded.includes('/vtm') ||
+    decoded.includes('vtm') ||
+    decoded.includes('vampire') ||
+    decoded.includes('вампір') ||
+    decoded.includes('маскарад')
+  ) {
+    return { section: 'vtm' };
+  }
 
   // MÖRK BORG
   if (
@@ -122,10 +151,16 @@ export function resolveSectionRoute(rawPath: string): ParsedRoute {
 
   // Age of Sigmar: Soulbound (including legacy sub-routes)
   if (decoded.includes('/aos')) {
+    if (decoded.includes('/cheatsheet') || decoded.includes('шпаргалка')) {
+      return { section: 'aos', subtab: 'cheatsheet' };
+    }
     if (decoded.includes('/lore')) return { section: 'aos', subtab: 'lore' };
     if (decoded.includes('/pregens')) return { section: 'aos', subtab: 'pregens' };
     if (decoded.includes('/talents')) return { section: 'aos', subtab: 'talents' };
     return { section: 'aos', subtab: 'rules' };
+  }
+  if (decoded.includes('/cheatsheet') || decoded.includes('шпаргалка')) {
+    return { section: 'aos', subtab: 'cheatsheet' };
   }
   if (decoded.includes('лорна') || decoded.includes('/lore')) {
     return { section: 'aos', subtab: 'lore' };
