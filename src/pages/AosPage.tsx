@@ -8,6 +8,7 @@ import { resolveMediaUrl } from '../utils/paths';
 import { RichText } from '../components/RichText';
 import { SectionRenderer } from '../components/SectionRenderer';
 import { AoSMiniGuide } from '../components/aos/AoSMiniGuide';
+import { AosCoreRules } from '../components/aos/AosCoreRules';
 import { DnFormatExplainer } from '../components/aos/DnFormatExplainer';
 import { FirstSessionCheatSheet } from '../components/aos/FirstSessionCheatSheet';
 import { LorePage } from './LorePage';
@@ -23,8 +24,7 @@ interface AosPageProps {
 const homeSections = homeData as SiteSection[];
 const howToPlaySections = howToPlayData as SiteSection[];
 
-// Sections S7..S11 are core AoS basics, S13 is advanced combat/GM rules (skipping S12 legacy buttons)
-const aosBasicRuleSections = howToPlaySections.slice(7, 12);
+// Section S13 is advanced combat/GM rules collapsible (skipping S12 legacy buttons)
 const aosAdvancedRuleSections = howToPlaySections.slice(13);
 
 const SUBTABS: { id: AosSubtab; label: string; icon: React.ReactNode }[] = [
@@ -185,10 +185,8 @@ export const AosPage: React.FC<AosPageProps> = ({
 
           <div className="mx-auto max-w-5xl px-5 pt-10 sm:px-8 space-y-10">
             {/* Core AoS Rules Sections */}
-            <div id="aos-core-rules" className="scroll-mt-24 space-y-10">
-              {aosBasicRuleSections.map((sec) => (
-                <SectionRenderer key={sec.id} section={sec} onNavigate={onNavigate} />
-              ))}
+            <div id="aos-core-rules" className="scroll-mt-24">
+              <AosCoreRules onNavigate={onNavigate} />
             </div>
 
             {/* Concise DN X:Y and The Basics interactive breakdown */}
